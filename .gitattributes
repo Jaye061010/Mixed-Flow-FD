@@ -1,0 +1,13 @@
+* text=auto
+*.py text eol=lf
+*.cpp text eol=lf
+*.md text eol=lf
+*.cmd text eol=crlf
+*.toml text eol=lf
+*.csv -text
+*.xml -text
+*.svg -text
+*.exe binary
+*.pdf binary
+*.png binary
+*.xlsx binary

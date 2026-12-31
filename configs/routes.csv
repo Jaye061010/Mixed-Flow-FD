@@ -1,0 +1,8 @@
+﻿scene,route_id,weight,depart_lane,fixed_edges,sweep_edges,obs,exit_lanes,gate_edges
+YTDJ,r0,2819,best,we_main_in we_parallel we_main_out,we_main_in we_parallel we_main_out,we_parallel,3,we_main_out
+YTDJ,r1,2185,alternate2,we_ramp_in we_parallel we_main_out,we_ramp_in we_parallel we_main_out,we_parallel,3,we_main_out
+RML,r0,4575,best,main_in parallel main_out,main_in parallel main_out,parallel,3,main_out
+RML,r1,2012,free,ramp_in parallel main_out,ramp_in parallel main_out,parallel,3,main_out
+XAM-N6,r0,3,balanced,top_main_in top_weave top_main_out,top_main_in top_weave top_main_out,top_weave,5,top_main_out top_ramp_out
+XAM-N6,r1,2,balanced,top_ramp_in top_weave top_ramp_out,top_ramp_in top_weave top_ramp_out,top_weave,5,top_main_out top_ramp_out
+highD58,r0,1,free,main,main discharge,main,3,discharge

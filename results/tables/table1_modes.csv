@@ -1,0 +1,6 @@
+﻿后车,前车,协同信息,跟驰模式,发生概率
+CAV,CAV,可用,CACC,p²r
+CAV,CAV,不可用,ACC,p²(1−r)
+CAV,HDV,无,ACC,p(1−p)
+HDV,CAV,—,IDM,(1−p)p
+HDV,HDV,—,IDM,(1−p)²

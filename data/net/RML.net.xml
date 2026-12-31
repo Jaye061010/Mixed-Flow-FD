@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='utf-8'?>
+<net xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.20" junctionCornerDetail="5" limitTurnSpeed="5.50" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,0.00" convBoundary="-61.529,-46.183,220.17,-1.75" origBoundary="-60.00,-7.00,220.00,0.00" projParameter="!" />
+
+    <edge id=":drop_pt_0" function="internal">
+        <lane id=":drop_pt_0_0" index="0" speed="19.45" length="7.92" shape="161.100,-9.750 169.020,-9.750" />
+        <lane id=":drop_pt_0_1" index="1" speed="19.45" length="7.92" shape="161.100,-6.550 169.020,-6.550" />
+        <lane id=":drop_pt_0_2" index="2" speed="19.45" length="7.92" shape="161.100,-3.350 169.020,-3.350" />
+    </edge>
+    <edge id=":merge_pt_0" function="internal">
+        <lane id=":merge_pt_0_0" index="0" speed="13.89" length="9.95" shape="16.978,-16.320 26.340,-12.950" />
+    </edge>
+    <edge id=":merge_pt_1" function="internal">
+        <lane id=":merge_pt_1_0" index="0" speed="19.45" length="3.15" shape="23.190,-9.750 26.340,-9.750" />
+        <lane id=":merge_pt_1_1" index="1" speed="19.45" length="3.15" shape="23.190,-6.550 26.340,-6.550" />
+        <lane id=":merge_pt_1_2" index="2" speed="19.45" length="3.15" shape="23.190,-3.350 26.340,-3.350" />
+    </edge>
+
+    <edge id="main_in" from="start_main" to="merge_pt" priority="-1">
+        <lane id="main_in_0" index="0" speed="22.22" length="23.58" shape="-0.390,-9.750 23.190,-9.750" />
+        <lane id="main_in_1" index="1" speed="22.22" length="23.58" shape="-0.390,-6.550 23.190,-6.550" />
+        <lane id="main_in_2" index="2" speed="22.22" length="23.58" shape="-0.390,-3.350 23.190,-3.350" />
+    </edge>
+    <edge id="main_out" from="drop_pt" to="end_main" priority="-1">
+        <lane id="main_out_0" index="0" speed="22.22" length="51.15" shape="169.020,-9.750 220.170,-9.750" />
+        <lane id="main_out_1" index="1" speed="22.22" length="51.15" shape="169.020,-6.550 220.170,-6.550" />
+        <lane id="main_out_2" index="2" speed="22.22" length="51.15" shape="169.020,-3.350 220.170,-3.350" />
+    </edge>
+    <edge id="parallel" from="merge_pt" to="drop_pt" priority="-1">
+        <lane id="parallel_0" index="0" speed="16.67" length="134.77" acceleration="1" shape="26.34,-12.95 161.10,-12.95" />
+        <lane id="parallel_1" index="1" speed="16.67" length="134.77" shape="26.34,-9.75 161.10,-9.75" />
+        <lane id="parallel_2" index="2" speed="16.67" length="134.77" shape="26.34,-6.55 161.10,-6.55" />
+        <lane id="parallel_3" index="3" speed="16.67" length="134.77" shape="26.34,-3.35 161.10,-3.35" />
+    </edge>
+    <edge id="ramp_in" from="ramp_start" to="merge_pt" priority="-1">
+        <lane id="ramp_in_0" index="0" speed="11.11" length="83.44" shape="-61.529,-44.583 16.978,-16.320" />
+    </edge>
+
+    <junction id="drop_pt" type="priority" x="165.000" y="-8.150" incLanes="parallel_0 parallel_1 parallel_2 parallel_3" intLanes=":drop_pt_0_0 :drop_pt_0_1 :drop_pt_0_2" shape="161.100,-1.750 169.020,-1.750 169.020,-11.350 161.100,-14.550">
+        <request index="0" response="000" foes="000" cont="0" />
+        <request index="1" response="000" foes="000" cont="0" />
+        <request index="2" response="000" foes="000" cont="0" />
+    </junction>
+    <junction id="end_main" type="dead_end" x="220.170" y="-6.550" incLanes="main_out_0 main_out_1 main_out_2" intLanes="" shape="220.170,-1.750 220.170,-11.350" />
+    <junction id="merge_pt" type="priority" x="25.000" y="-8.150" incLanes="ramp_in_0 main_in_0 main_in_1 main_in_2" intLanes=":merge_pt_0_0 :merge_pt_1_0 :merge_pt_1_1 :merge_pt_1_2" shape="26.340,-1.750 26.340,-14.550 16.978,-17.920 16.978,-14.720 26.200,-11.350 23.190,-11.350 23.190,-1.750">
+        <request index="0" response="0000" foes="0000" cont="0" />
+        <request index="1" response="0000" foes="0000" cont="0" />
+        <request index="2" response="0000" foes="0000" cont="0" />
+        <request index="3" response="0000" foes="0000" cont="0" />
+    </junction>
+    <junction id="ramp_start" type="dead_end" x="-61.529" y="-44.583" incLanes="" intLanes="" shape="-61.529,-42.983 -61.529,-46.183" />
+    <junction id="start_main" type="dead_end" x="-0.390" y="-6.550" incLanes="" intLanes="" shape="-0.390,-1.750 -0.390,-11.350" />
+
+    <connection from="main_in" to="parallel" fromLane="0" toLane="1" via=":merge_pt_1_0" dir="s" state="M" />
+    <connection from="main_in" to="parallel" fromLane="1" toLane="2" via=":merge_pt_1_1" dir="s" state="M" />
+    <connection from="main_in" to="parallel" fromLane="2" toLane="3" via=":merge_pt_1_2" dir="s" state="M" />
+    <connection from="parallel" to="main_out" fromLane="1" toLane="0" via=":drop_pt_0_0" dir="s" state="M" />
+    <connection from="parallel" to="main_out" fromLane="2" toLane="1" via=":drop_pt_0_1" dir="s" state="M" />
+    <connection from="parallel" to="main_out" fromLane="3" toLane="2" via=":drop_pt_0_2" dir="s" state="M" />
+    <connection from="ramp_in" to="parallel" fromLane="0" toLane="0" via=":merge_pt_0_0" dir="s" state="M" />
+
+    <connection from=":drop_pt_0" to="main_out" fromLane="0" toLane="0" dir="s" state="M" />
+    <connection from=":drop_pt_0" to="main_out" fromLane="1" toLane="1" dir="s" state="M" />
+    <connection from=":drop_pt_0" to="main_out" fromLane="2" toLane="2" dir="s" state="M" />
+    <connection from=":merge_pt_0" to="parallel" fromLane="0" toLane="0" dir="s" state="M" />
+    <connection from=":merge_pt_1" to="parallel" fromLane="0" toLane="1" dir="s" state="M" />
+    <connection from=":merge_pt_1" to="parallel" fromLane="1" toLane="2" dir="s" state="M" />
+    <connection from=":merge_pt_1" to="parallel" fromLane="2" toLane="3" dir="s" state="M" />
+
+</net>
