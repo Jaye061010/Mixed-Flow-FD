@@ -4,7 +4,7 @@
 
 Each model gets an observed density and predicts the flow during that same 10-second interval. Calibration and evaluation use different simulation seeds. All eight models see the same test intervals.
 
-This guide describes the equations actually fitted in this repository. For the four literature-based mixed diagrams, the comparison uses their spacing or headway rules within a common road model. It does not run the original authors' full simulation, lane-changing, ramp-metering or network-control experiments. The equation references below follow the study's implementation notes.
+This guide describes the equations actually fitted in this repository. For the four literature-based mixed diagrams, the comparison uses their spacing or headway rules within a common road model. It does not run the original authors' full simulation, lane-changing, ramp-metering or network-control experiments. The reference numbers match the paper.
 
 ## Run just the comparison
 
@@ -56,7 +56,7 @@ Here $k$ is in veh/km/lane and $q$ in veh/h/lane. Table 3 scores $q$. The exit-c
 
 ## 2. Predict flow at the measured density
 
-Jam density is fixed at $K_j=1000/7$ veh/km/lane. The 7 m spacing includes a 5 m vehicle and a 2 m standstill gap. The formulas below give the flow before the merge constraint in step 3.
+A 5 m vehicle and a 2 m standstill gap give a jam density of $K_j=1000/7$ veh/km/lane for Greenshields, the triangular diagram and the five mixed diagrams. Underwood has no finite jam density. Its fit uses $K_j$ only as an upper bound for $k_c$. Step 3 adds the downstream constraint on each merge.
 
 ### Three conventional curves
 
@@ -80,7 +80,7 @@ $$
 
 The numerical floor avoids a division by zero at the final speed-grid point. The IDM free speed remains 33.3 m/s even when the fitted speed cap is lower.
 
-**Qin17.** All CAVs use the short cooperative time gap regardless of their leader. The implementation uses the steady-state rule from Qin et al. (2017), *Acta Physica Sinica*, 66(9), 094502, Eqs. (14)–(16).
+**Qin17.** All CAVs use the short cooperative time gap regardless of their leader. The implementation uses the steady-state rule from [Qin et al. (2017)](https://doi.org/10.7498/aps.66.094502), *Acta Physica Sinica*, 66(9), 094502, Eqs. (14)–(16).
 
 $$
 H=H_{\rm human}+pC(t_c).

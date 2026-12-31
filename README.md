@@ -10,11 +10,11 @@
 
 When a connected and automated vehicle (CAV) follows a human-driven vehicle (HDV), a better radio link alone cannot make the leader broadcast its state. Even two adjacent CAVs may lose contact. Both situations increase the spacing a CAV needs, but only the second can be addressed by improving communication.
 
-MixedFlowFD estimates how these two effects shape the fundamental diagram and lane capacity. This repository contains the implementation, four SUMO road networks, experiment inputs, simulation records and the figures and tables used in the paper. The original figure labels and some CSV fields remain in Chinese so readers can match them to the manuscript.
+MixedFlowFD estimates how these two effects shape the fundamental diagram and lane capacity. This repository contains the implementation, four SUMO road networks, experiment inputs, simulation records, figures and tables. The public version of Figure 3 shows the SUMO views only. The original figure labels and some CSV fields remain in Chinese so readers can match them to the manuscript.
 
 ## 🚀 Reproduce the results
 
-Run the commands from the repository root. **To check Table 3 immediately**, use Python alone. This reads the archived predictions and recomputes the error metrics without fitting any models.
+Run the commands from the repository root. **To check Table 3 immediately**, use Python alone. This reads the archived predictions and recomputes the error metrics without fitting any models. The numerical checks cover all 48 entries at the precision shown in the paper.
 
 ```bash
 python scripts/evaluate.py
@@ -28,6 +28,8 @@ python -m mixedflow.compare --save
 python scripts/reproduce.py paper
 ```
 
+- The full plotting command requires a CJK font such as SimSun, Microsoft YaHei or Noto Sans CJK SC. The Table 3 commands work without these fonts.
+- Run `python -m unittest discover -s tests -v` to check the analytical model and comparison code.
 - The comparison writes fitted parameters, predictions and paired tests to `reproduced/comparison/model/`.
 - The paper analysis writes figures, tables and `verification.txt` to `reproduced/paper/`. Compare them with the archived [figures](results/figures/) and [tables](results/tables/).
 - On Windows, you can also double-click `reproduce.cmd`. Choose **5** to install dependencies, then reopen the menu and choose **1** to reproduce the paper.
@@ -52,9 +54,11 @@ With the paper’s parameters, improving communication alone recovers **12.3%** 
 
 ### 1. Four road sections
 
-YTDJ and RML are merging sections. XAM-N6 and highD 58 are through sections. SUMO generates the traffic from the supplied routes and departure plans. The road geometry comes from the study sites. The evaluation uses simulated observations.
+YTDJ and RML are merging sections. XAM-N6 and highD 58 are through sections. SUMO generates the traffic from the supplied routes and departure plans. The evaluation uses simulated observations. YTDJ, RML and XAM-N6 are based on [Ubiquitous Traffic Eyes (UTE)](https://github.com/Ruyi-Feng/Ubiquitous-Traffic-Eye) by [Feng et al.](https://doi.org/10.1080/19427867.2025.2559276). The highway section follows recording 58 of the [highD dataset](https://levelxdata.com/highd-dataset/) by [Krajewski et al.](https://doi.org/10.1109/ITSC.2018.8569552).
 
-![Figure 3. Study sites and corresponding SUMO networks](results/figures/figure3_scenes.png)
+The simulation networks and synthetic demand are included. Original aerial imagery, source recordings and raw site metadata are omitted. No external dataset download is required. For the aerial comparisons, see Figure 3 in the paper.
+
+![Figure 3. SUMO views of the four road sections](results/figures/figure3_scenes.png)
 
 ### 2. What changes when the following parameters stay fixed?
 
@@ -104,7 +108,6 @@ The reference setup uses **Windows x64 and SUMO 1.22.0**. Set `SUMO_HOME` to the
 mixed-flow-fd/
 ├── data/
 │   ├── net/
-│   ├── source/
 │   ├── images/
 │   └── shots/
 ├── results/
@@ -145,7 +148,7 @@ mixed-flow-fd/
 └── README.zh-CN.md
 ```
 
-[Cases](experiments/cases.csv) and [departures](experiments/departures.csv) share a `plan_id`. The CSVs in [configs](configs/) document the inputs exported by the code. To change a scenario, edit [road and vehicle parameters](src/mixedflow/simulator.py), the [demand sweep](src/mixedflow/demand_sweep.py) or [fixed demand](src/mixedflow/fixed_demand.py), then export the inputs again. New runs go to `reproduced/`, keeping the archived results intact.
+[Cases](experiments/cases.csv) and [departures](experiments/departures.csv) are reproducible snapshots of the schedules generated in Python. They share a `plan_id`. The CSVs in [configs](configs/) document the inputs exported by the code. The simulation reads the network XML files and generates the demand from the code and seeds. To change a scenario, edit the [route weights](src/mixedflow/simulator.py), the [demand sweep](src/mixedflow/demand_sweep.py) or [fixed demand](src/mixedflow/fixed_demand.py). If you change following parameters, also check [theory.py](src/mixedflow/theory.py), [model.cpp](src/mixedflow/model.cpp), [live.py](src/mixedflow/live.py) and the parameter list in [export_inputs.py](src/mixedflow/export_inputs.py). New runs go to `reproduced/`, keeping the archived results intact.
 
 ---
 

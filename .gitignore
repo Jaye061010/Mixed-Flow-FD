@@ -24,3 +24,8 @@ src/mixedflow/sweep_*/
 .DS_Store
 Thumbs.db
 ~$*
+
+# Keep locally supplied site materials out of the public repository.
+/data/source/
+/data/images/*
+!/data/images/modes.png

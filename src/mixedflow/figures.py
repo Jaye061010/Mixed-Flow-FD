@@ -1,7 +1,7 @@
 """Rebuild the six figures and the two PDF supplements from the paper.
 
-The Chinese captions and the physical size in millimetres match the submitted
-figures. The CSVs in plot_data use the same samples and units as the plots.
+The public version of Figure 3 shows the four SUMO views. The aerial strips
+used for the paper can be supplied locally. The other figures are unchanged.
 """
 
 import shutil
@@ -212,12 +212,18 @@ def theory(mono=False):
 
 
 def network_figure(images, shots):
-    """Figure 3. Pair the supplied aerial strip with the SUMO view of each road."""
-    left = 7.5
+    """Use the original two-row layout only when all four local aerial strips exist."""
+    with_photos = all((images / f"{road}.png").is_file() for road in ROADS)
+    if not with_photos:
+        print("Figure 3: SUMO views only. Third-party aerial images are not bundled.")
+    left = 7.5 if with_photos else 0.25
     width = SCENE_WIDTH - left - 0.25
-    photo_height = width * (0.094 * 90) / (0.454 * 170)
+    photo_height = width * (0.094 * 90) / (0.454 * 170) if with_photos else 0.0
     shot_heights = [11.15, 9.15, 12.8, 5.8]
-    gap, spacing = 1.35, 7.30
+    if not with_photos:
+        shot_heights = [h * width / (SCENE_WIDTH - 7.75) for h in shot_heights]
+    gap = 1.35 if with_photos else 0.0
+    spacing = 7.30
     blocks = [photo_height + gap + h + spacing for h in shot_heights]
     total = sum(blocks) - 2.05
     fig = plt.figure(figsize=(SCENE_WIDTH / INCH, total / INCH))
@@ -228,16 +234,18 @@ def network_figure(images, shots):
         ax = fig.add_axes([left / SCENE_WIDTH, 1 - (top + height) / total,
                            width / SCENE_WIDTH, height / total])
         ax.axis("off")
-        fig.text((left - 1.25) / SCENE_WIDTH, 1 - (top + height / 2) / total, label,
-                 ha="right", va="center", fontsize=7.5, color=text_color)
+        if with_photos:
+            fig.text((left - 1.25) / SCENE_WIDTH, 1 - (top + height / 2) / total, label,
+                     ha="right", va="center", fontsize=7.5, color=text_color)
         return ax
 
     for i, road in enumerate(ROADS):
         top = sum(blocks[:i]) + 0.4
-        photo = pane(top, photo_height, "实景")
-        # The original aerial strips use a bottom-left origin.
-        image = plt.imread(images / f"{road}.png")
-        photo.imshow(image[::-1], aspect="auto", interpolation="nearest")
+        if with_photos:
+            photo = pane(top, photo_height, "实景")
+            # The original aerial strips use a bottom-left origin.
+            image = plt.imread(images / f"{road}.png")
+            photo.imshow(image[::-1], aspect="auto", interpolation="nearest")
 
         height = shot_heights[i]
         shot = pane(top + photo_height + gap, height, "仿真")
