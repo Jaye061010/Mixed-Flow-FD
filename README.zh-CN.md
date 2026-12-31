@@ -8,13 +8,13 @@
 
 ## 📖 项目简介
 
-一辆智能网联汽车（CAV）跟在人工驾驶汽车（HDV）后面时，即使通信条件很好，也收不到前车主动广播的协同信息。两辆 CAV 前后相邻时，也可能因通信中断而退出协同跟驰。这两种情况都会拉大跟驰间距，改善通信能解决的只有后一种。
+一辆智能网联汽车（CAV）跟在未配备通信设备的人工驾驶汽车（HDV）后面时，即使通信条件很好，也收不到前车的协同信息。两辆 CAV 前后相邻时，也可能因通信中断而退出协同跟驰。这两种情况都会拉大跟驰间距，改善通信能解决的只有后一种。
 
 MixedFlowFD 研究这两类功能退化如何改变混合交通流基本图和单车道通行能力。仓库包含论文使用的模型代码、四个路段的 SUMO 路网、实验输入、仿真记录和图表。图内文字与部分 CSV 字段保留了论文中的中文，方便逐项对照。
 
 ## 🚀 快速复现
 
-下列命令都在项目根目录运行。**只想核对表 3**，有 Python 就可以运行下面这条命令。它读取随包预测值，重新计算各项误差指标，不会重新标定模型。
+下列命令都在项目根目录运行。**只想核对表 3**，用 Python 标准库即可。下面这条命令读取[逐条预测值](results/model/predictions.csv)，重新计算误差指标，按论文精度核对表中 48 个数值，无需重新标定模型。
 
 ```bash
 python scripts/evaluate.py
@@ -28,6 +28,8 @@ python -m mixedflow.compare --save
 python scripts/reproduce.py paper
 ```
 
+- 绘图需要宋体、微软雅黑或 Noto Sans CJK SC 等中文字体。单独复算表 3 无需安装这些字体。
+- 安装项目后，可运行 `python -m unittest discover -s tests -v` 检查解析模型和模型对比代码。
 - 单独复算表 3 时，拟合参数、逐条预测和配对检验保存在 `reproduced/comparison/model/`。
 - 复算整篇论文时，图表和核对记录 `verification.txt` 保存在 `reproduced/paper/`。可对照随包的[原图](results/figures/)和[原表](results/tables/)。
 - Windows 用户也可以双击 `reproduce.cmd`，首次选 **5** 安装依赖，再次打开后选 **1** 复算论文图表。
@@ -52,9 +54,11 @@ HDV 采用智能驾驶员模型（IDM）。CAV 的前车也是 CAV 且通信可�
 
 ### 1. 四个仿真路段
 
-YTDJ 和 RML 是合流路段，XAM-N6 和 highD 58 是直行路段。路网几何取自研究路段，车辆按给定路径和发车计划进入 SUMO。后续用于评价模型的观测值均来自仿真。
+YTDJ 为双车道汇入，RML 为单车道汇入，XAM-N6 取五车道直行方向。三个路段的几何设置参考 [Feng 等](https://doi.org/10.1080/19427867.2025.2559276)的 [UTE 数据集](https://github.com/Ruyi-Feng/Ubiquitous-Traffic-Eye)。高速公路直行段参考 [Krajewski 等](https://doi.org/10.1109/ITSC.2018.8569552)的 [highD 数据集](https://levelxdata.com/highd-dataset/)第 58 号记录。
 
-![图 3　研究路段及对应的 SUMO 场景](results/figures/figure3_scenes.png)
+用于评价模型的观测值均来自 SUMO 仿真。仓库已提供四个仿真路网和车辆需求，复现实验无需下载原始数据。公开版图 3 仅展示 SUMO 画面，航拍对照见论文。
+
+![图 3　四个路段的 SUMO 场景](results/figures/figure3_scenes.png)
 
 ### 2. 跟驰参数相同时，考虑退化能改善多少？
 
@@ -85,6 +89,20 @@ YTDJ 和 RML 是合流路段，XAM-N6 和 highD 58 是直行路段。路网几�
 
 ![图 6　每条出口车道需求为 5,000 veh/h 时的出口流量](results/figures/figure6_outflow.png)
 
+## 数据怎么用
+
+| 文件 | 每行记录的内容 |
+| --- | --- |
+| [road_fd.csv](results/simulation/road_fd.csv) | 变需求实验中某路段的一个 10 s 时段，含预热记录 |
+| [windows.csv](results/simulation/windows.csv) | 固定需求实验中某一方案的一个 30 s 时段 |
+| [runs.csv](results/simulation/runs.csv) | 固定需求下某一工况在预热后 180 s 内的汇总结果 |
+| [diagnostics.csv](results/simulation/diagnostics.csv) | 选定工况的分路径车辆数、车道速度及换道统计 |
+| [capacity.csv](results/model/capacity.csv) | 给定限速和渗透率下的解析通行能力、临界状态及恢复比例 |
+| [parameters.csv](results/model/parameters.csv) | 某个模型的一组标定参数。渗透率列为空时，同一路段共用一组参数 |
+| [predictions.csv](results/model/predictions.csv) | 一个检验时段的仿真流量 `q` 和八种模型的估计值，`D` 为本文模型 |
+
+可按路段 `scene`、随机种子 `seed`、CAV 渗透率 `p` 和时段起始秒数 `start_s` 将 `predictions.csv` 与 `road_fd.csv` 逐行对应。绘制基本图用路段流量 `q`，复算表 4 和图 6 用出口流量 `q_out`。
+
 ## 🛣️ 重新运行 SUMO
 
 论文复算环境为 **Windows x64 和 SUMO 1.22.0**。将 `SUMO_HOME` 指向包含 `bin` 和 `tools` 的 SUMO 安装目录。仓库已附由 [model.cpp](src/mixedflow/model.cpp) 编译的 Windows 控制程序。如需强制重编译，请准备 SUMO 头文件、库文件和 MSVC x64 编译工具，再设置 `MIXEDFLOW_BUILD=1`。
@@ -104,7 +122,6 @@ YTDJ 和 RML 是合流路段，XAM-N6 和 highD 58 是直行路段。路网几�
 mixed-flow-fd/
 ├── data/
 │   ├── net/
-│   ├── source/
 │   ├── images/
 │   └── shots/
 ├── results/
@@ -145,7 +162,9 @@ mixed-flow-fd/
 └── README.zh-CN.md
 ```
 
-[工况清单](experiments/cases.csv)和[发车计划](experiments/departures.csv)通过 `plan_id` 关联。[configs](configs/) 中的 CSV 由程序导出，便于查阅当次实验的设置。调整实验时，请修改[路段和跟驰参数](src/mixedflow/simulator.py)、[变需求计划](src/mixedflow/demand_sweep.py)或[固定需求设置](src/mixedflow/fixed_demand.py)，再重新导出。新结果统一写入 `reproduced/`，随包结果保留在 `results/`。
+[工况清单](experiments/cases.csv)和[发车计划](experiments/departures.csv)通过 `plan_id` 关联。若车辆的抽样值 `u < p`，该车为 CAV，否则为 HDV。这两份清单和 [configs](configs/) 中的 CSV 均由程序导出，便于查阅当次实验的设置。
+
+仿真读取[路网文件](data/net/)，按代码中的设置和随机种子生成车辆需求。调整需求时，请修改[路线权重](src/mixedflow/simulator.py)、[变需求计划](src/mixedflow/demand_sweep.py)或[固定需求设置](src/mixedflow/fixed_demand.py)。调整跟驰参数时，请同步核对[解析模型](src/mixedflow/theory.py)、[仿真控制程序](src/mixedflow/model.cpp)、[可视化程序](src/mixedflow/live.py)和[导出参数](src/mixedflow/export_inputs.py)。新结果统一写入 `reproduced/`，随包结果保留在 `results/`。
 
 ---
 
